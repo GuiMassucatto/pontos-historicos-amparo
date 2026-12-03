@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+
+{% block titulo %}Conteúdo — {{ ponto.nome }} | Pontos Históricos de Amparo{% endblock %}
+
+{% block conteudo %}
+<section class="pagina-gerenciar-conteudos">
+
+    <div class="conteudos-cabecalho">
+        <a href="{{ url_for('painel') }}" class="link-voltar-painel">
+            ← Voltar ao painel
+        </a>
+
+        <span class="formulario-etiqueta">GERENCIAMENTO DO PROJETO</span>
+
+        <h2>Conteúdo histórico</h2>
+
+        <p class="conteudos-nome-ponto">{{ ponto.nome }}</p>
+
+        <p>
+            Organize os textos e as informações que serão apresentados
+            na página pública deste ponto histórico.
+        </p>
+    </div>
+
+    {% with mensagens = get_flashed_messages(with_categories=true) %}
+        {% for categoria, mensagem in mensagens %}
+            <p class="mensagem {{ categoria }}" role="alert">
+                {{ mensagem }}
+            </p>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="conteudos-layout">
+
+        <section class="conteudo-form-card">
+
+            <div class="conteudo-secao-titulo">
+                <div class="formulario-icone" aria-hidden="true">＋</div>
+
+                <div>
+                    <h3>Adicionar bloco</h3>
+                    <p>Inclua uma nova informação na página histórica.</p>
+                </div>
+            </div>
+
+            <form method="POST" class="formulario-bloco-conteudo">
+
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="campo-formulario">
+                    <label for="tipo">Tipo de conteúdo <span>*</span></label>
+
+                    <select id="tipo" name="tipo" required>
+                        <option value="">Selecione um tipo</option>
+                        <option value="titulo">Título</option>
+                        <option value="subtitulo">Subtítulo</option>
+                        <option value="texto">Texto histórico</option>
+                        <option value="entrevista">Entrevista</option>
+                        <option value="curiosidade">Curiosidade</option>
+                    </select>
+
+                    <small>Escolha como esta informação será apresentada.</small>
+                </div>
+
+                <div class="campo-formulario">
+                    <label for="texto">Conteúdo <span>*</span></label>
+
+                    <textarea
+                        id="texto"
+                        name="texto"
+                        rows="8"
+                        maxlength="20000"
+                        required
+                        placeholder="Escreva o conteúdo deste bloco..."
+                    ></textarea>
+
+                    <small>
+                        Digite o texto que será exibido na página pública.
+                    </small>
+                </div>
+
+                <div class="campo-formulario">
+                    <label for="ordem">Ordem de exibição</label>
+
+                    <input
+                        type="number"
+                        id="ordem"
+                        name="ordem"
+                        value="0"
+                        min="0"
+                        max="10000"
+                    >
+
+                    <small>
+                        Blocos com menor ordem aparecem primeiro.
+                        Em caso de empate, a ordem de cadastro é utilizada.
+                    </small>
+                </div>
+
+                <div class="formulario-observacao">
+                    <span aria-hidden="true">ⓘ</span>
+                    <p>Os campos marcados com * são obrigatórios.</p>
+                </div>
+
+                <button type="submit" class="botao-salvar-ponto">
+                    Adicionar conteúdo
+                    <span aria-hidden="true">→</span>
+                </button>
+
+            </form>
+        </section>
+
+        <section class="conteudos-lista-section">
+
+            <div class="conteudos-lista-cabecalho">
+                <div>
+                    <span class="formulario-etiqueta">ACERVO DO PONTO</span>
+                    <h3>Blocos cadastrados</h3>
+                    <p>Conteúdos que compõem a página pública.</p>
+                </div>
+
+                <span class="contador-conteudos">
+                    {{ conteudos|length }}
+                    {% if conteudos|length == 1 %}
+                        bloco
+                    {% else %}
+                        blocos
+                    {% endif %}
+                </span>
+            </div>
+
+            {% if conteudos %}
+
+                <div class="lista-blocos-conteudo">
+
+                    {% for conteudo in conteudos %}
+                        <article class="bloco-conteudo-card">
+
+                            <div class="bloco-conteudo-topo">
+                                <div class="bloco-conteudo-identificacao">
+                                    <span class="bloco-tipo bloco-tipo-{{ conteudo.tipo }}">
+                                        {{ conteudo.tipo|capitalize }}
+                                    </span>
+
+                                    <span class="bloco-ordem">
+                                        Ordem: {{ conteudo.ordem }}
+                                    </span>
+                                </div>
+
+                                <span class="bloco-id">
+                                    #{{ conteudo.id }}
+                                </span>
+                            </div>
+
+                            <div class="bloco-conteudo-texto">
+                                <p>{{ conteudo.texto }}</p>
+                            </div>
+
+                            <div class="bloco-conteudo-acoes">
+                                <form
+                                    method="POST"
+                                    action="{{ url_for('excluir_conteudo', conteudo_id=conteudo.id) }}"
+                                    onsubmit="return confirm('Deseja excluir este bloco de conteúdo?');"
+                                >
+                                    <input
+                                        type="hidden"
+                                        name="csrf_token"
+                                        value="{{ csrf_token() }}"
+                                    >
+
+                                    <button type="submit" class="botao-excluir-conteudo">
+                                        <span aria-hidden="true">×</span>
+                                        Excluir bloco
+                                    </button>
+                                </form>
+                            </div>
+
+                        </article>
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="conteudos-vazio">
+                    <div class="conteudos-vazio-icone" aria-hidden="true">▤</div>
+                    <h4>Nenhum conteúdo cadastrado</h4>
+                    <p>
+                        Este ponto ainda não possui blocos de conteúdo.
+                        Utilize o formulário para adicionar as primeiras informações.
+                    </p>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </div>
+
+    <div class="conteudos-rodape">
+        <a
+            href="{{ url_for('visualizar_ponto', ponto_id=ponto.id) }}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="botao-visualizar-publico"
+        >
+            Visualizar página pública
+            <span aria-hidden="true">↗</span>
+        </a>
+    </div>
+
+</section>
+{% endblock %}

@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block titulo %}Editar ponto histórico | Pontos Históricos de Amparo{% endblock %}
+
+{% block conteudo %}
+<section class="pagina-formulario-ponto">
+
+    <div class="formulario-cabecalho">
+        <a href="{{ url_for('painel') }}" class="link-voltar-painel">
+            ← Voltar ao painel
+        </a>
+
+        <span class="formulario-etiqueta">GERENCIAMENTO DO PROJETO</span>
+
+        <h2>Editar ponto histórico</h2>
+
+        <p>
+            Atualize as informações cadastrais de
+            <strong>{{ ponto.nome }}</strong>.
+        </p>
+    </div>
+
+    <div class="formulario-card">
+
+        <div class="formulario-card-titulo">
+            <div class="formulario-icone" aria-hidden="true">✎</div>
+
+            <div>
+                <h3>Informações do ponto</h3>
+                <p>Altere os dados de identificação e localização.</p>
+            </div>
+        </div>
+
+        {% with mensagens = get_flashed_messages(with_categories=true) %}
+            {% for categoria, mensagem in mensagens %}
+                <p class="mensagem {{ categoria }}" role="alert">
+                    {{ mensagem }}
+                </p>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST" class="formulario-ponto-novo">
+
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="campo-formulario">
+                <label for="nome">
+                    Nome do ponto histórico <span>*</span>
+                </label>
+
+                <input
+                    type="text"
+                    id="nome"
+                    name="nome"
+                    maxlength="200"
+                    value="{{ ponto.nome }}"
+                    placeholder="Ex.: Estação Ferroviária de Amparo"
+                    required
+                >
+
+                <small>Informe o nome pelo qual o local é conhecido.</small>
+            </div>
+
+            <div class="campo-formulario">
+                <label for="endereco">
+                    Endereço <span>*</span>
+                </label>
+
+                <input
+                    type="text"
+                    id="endereco"
+                    name="endereco"
+                    maxlength="300"
+                    value="{{ ponto.endereco }}"
+                    placeholder="Ex.: Rua, número e bairro"
+                    required
+                >
+
+                <small>Informe a localização do ponto histórico.</small>
+            </div>
+
+            <div class="formulario-campos-duplos">
+
+                <div class="campo-formulario">
+                    <label for="data_historica">
+                        Data ou período histórico
+                    </label>
+
+                    <input
+                        type="text"
+                        id="data_historica"
+                        name="data_historica"
+                        maxlength="150"
+                        value="{{ ponto.data_historica or '' }}"
+                        placeholder="Ex.: Construído no século XIX"
+                    >
+
+                    <small>Período de construção ou acontecimento histórico.</small>
+                </div>
+
+                <div class="campo-formulario">
+                    <label for="autor">
+                        Autor ou responsável pela pesquisa
+                    </label>
+
+                    <input
+                        type="text"
+                        id="autor"
+                        name="autor"
+                        maxlength="200"
+                        value="{{ ponto.autor or '' }}"
+                        placeholder="Ex.: Nome do pesquisador"
+                    >
+
+                    <small>Identifique o responsável pelas informações.</small>
+                </div>
+
+            </div>
+
+            <div class="formulario-observacao">
+                <span aria-hidden="true">ⓘ</span>
+                <p>Os campos marcados com * são obrigatórios.</p>
+            </div>
+
+            <div class="formulario-acoes">
+                <a href="{{ url_for('painel') }}" class="botao-cancelar">
+                    Cancelar
+                </a>
+
+                <button type="submit" class="botao-salvar-ponto">
+                    Salvar alterações
+                    <span aria-hidden="true">→</span>
+                </button>
+            </div>
+
+        </form>
+    </div>
+
+</section>
+{% endblock %}

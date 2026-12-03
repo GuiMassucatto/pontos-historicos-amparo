@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block titulo %}Início | Pontos Históricos de Amparo{% endblock %}
+
+{% block conteudo %}
+
+<section class="inicio-hero">
+    <div class="hero-conteudo">
+        <span class="hero-etiqueta">HISTÓRIA · CULTURA · MEMÓRIA</span>
+
+        <h2>
+            Descubra a história
+            <span>de Amparo</span>
+        </h2>
+
+        <p>
+            Conheça os lugares, acontecimentos e personagens
+            que fizeram parte da construção da nossa cidade.
+            Uma viagem pela memória e pelo patrimônio histórico
+            de Amparo, no interior de São Paulo.
+        </p>
+
+        <div class="hero-destaque">
+            <span class="hero-icone">⌖</span>
+            <span>Explore o patrimônio histórico de Amparo e valorize nossa memória.</span>
+        </div>
+    </div>
+
+    <div class="hero-ilustracao">
+        <div class="hero-circulo">
+            <img
+                src="{{ url_for('static', filename='img/ilustracao-cidade.jpg') }}"
+                alt="Ilustração da cidade de Amparo"
+                class="hero-ilustracao-cidade"
+            >
+        </div>
+    </div>
+</section>
+
+
+<section class="inicio-apresentacao">
+    <div class="titulo-secao">
+        <span class="secao-etiqueta">SOBRE O PROJETO</span>
+        <h2>Preservar o passado é valorizar nossa história</h2>
+    </div>
+
+    <p>
+        Este projeto tem como objetivo reunir e divulgar informações
+        sobre os pontos históricos de Amparo, contribuindo para a
+        valorização do patrimônio cultural e para a preservação
+        da memória da cidade.
+    </p>
+
+    <p>
+        Por meio de conteúdos históricos, fotografias, documentos
+        e outros materiais, buscamos aproximar moradores e visitantes
+        da história dos lugares que fazem parte da identidade de Amparo.
+    </p>
+</section>
+
+
+<section class="inicio-beneficios">
+    <div class="beneficio-card">
+        <div class="beneficio-icone">⌖</div>
+        <h3>Conheça os lugares</h3>
+        <p>
+            Descubra os espaços históricos que ajudam a contar
+            a trajetória de Amparo.
+        </p>
+    </div>
+
+    <div class="beneficio-card">
+        <div class="beneficio-icone">⌕</div>
+        <h3>Explore informações</h3>
+        <p>
+            Acesse textos, fotografias, entrevistas e curiosidades
+            sobre cada ponto histórico.
+        </p>
+    </div>
+
+    <div class="beneficio-card">
+        <div class="beneficio-icone">♡</div>
+        <h3>Valorize a memória</h3>
+        <p>
+            Conheça e ajude a preservar o patrimônio histórico
+            e cultural da nossa cidade.
+        </p>
+    </div>
+</section>
+
+
+<section class="inicio-qr">
+    <div>
+        <span class="secao-etiqueta">UMA NOVA FORMA DE CONHECER</span>
+        <h2>A história está em cada lugar</h2>
+
+        <p>
+            Durante a visita aos pontos históricos identificados
+            pelo projeto, utilize a câmera do celular para escanear
+            os QR Codes disponíveis e acessar conteúdos sobre
+            cada local.
+        </p>
+    </div>
+
+    <div class="qr-decorativo">
+        <span>QR</span>
+        <small>CONHEÇA · EXPLORE · PRESERVE</small>
+    </div>
+</section>
+
+
+<section class="inicio-institucional">
+    <span class="secao-etiqueta">REALIZAÇÃO</span>
+    <h2>Uma iniciativa de valorização cultural</h2>
+
+    <p>
+        Desenvolvido em parceria com a Prefeitura Municipal
+        de Amparo e o Colégio Villa Lobos, o projeto busca
+        aproximar a comunidade de sua própria história.
+    </p>
+</section>
+
+{% endblock %}

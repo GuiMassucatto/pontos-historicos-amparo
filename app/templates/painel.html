@@ -1,0 +1,344 @@
+{% extends "base.html" %}
+
+{% block titulo %}Painel administrativo | Pontos Históricos de Amparo{% endblock %}
+
+{% block conteudo %}
+
+<section class="painel">
+
+    <div class="painel-boas-vindas">
+        <div>
+            <span class="painel-etiqueta">ÁREA ADMINISTRATIVA</span>
+            <h2>Painel de gerenciamento</h2>
+            <p>
+                Bem-vindo! Aqui você pode administrar os pontos
+                históricos e seus respectivos conteúdos.
+            </p>
+        </div>
+
+        <div class="painel-icone">
+            <span>⌂</span>
+        </div>
+    </div>
+
+    {% with mensagens = get_flashed_messages(with_categories=true) %}
+        {% for categoria, mensagem in mensagens %}
+            <p class="mensagem {{ categoria }}" role="status">
+                {{ mensagem }}
+            </p>
+        {% endfor %}
+    {% endwith %}
+
+    <section class="painel-indicadores">
+
+        <div class="indicador-card">
+            <div class="indicador-icone">⌖</div>
+            <div>
+                <span class="indicador-valor">{{ pontos|length }}</span>
+                <span class="indicador-titulo">Total de pontos</span>
+            </div>
+        </div>
+
+        <div class="indicador-card indicador-ativo">
+            <div class="indicador-icone">✓</div>
+            <div>
+                <span class="indicador-valor">
+                    {{ pontos|selectattr("status", "equalto", "ativo")|list|length }}
+                </span>
+                <span class="indicador-titulo">Pontos ativos</span>
+            </div>
+        </div>
+
+        <div class="indicador-card indicador-atualizacao">
+            <div class="indicador-icone">↻</div>
+            <div>
+                <span class="indicador-valor">
+                    {{ pontos|selectattr("status", "equalto", "em_atualizacao")|list|length }}
+                </span>
+                <span class="indicador-titulo">Em atualização</span>
+            </div>
+        </div>
+
+        <div class="indicador-card indicador-excluido">
+            <div class="indicador-icone">×</div>
+            <div>
+                <span class="indicador-valor">
+                    {{ pontos|selectattr("status", "equalto", "excluido")|list|length }}
+                </span>
+                <span class="indicador-titulo">Pontos excluídos</span>
+            </div>
+        </div>
+
+    </section>
+
+    <section class="painel-listagem">
+
+        <div class="painel-listagem-cabecalho">
+            <div>
+                <span class="painel-etiqueta">GERENCIAMENTO</span>
+                <h3>Pontos históricos cadastrados</h3>
+                <p>Consulte e gerencie os locais registrados no sistema.</p>
+            </div>
+
+            <a
+                href="{{ url_for('cadastrar_ponto') }}"
+                class="botao-cadastro"
+            >
+                <span aria-hidden="true">+</span>
+                Cadastrar ponto
+            </a>
+        </div>
+
+        {% if pontos %}
+
+            <div class="lista-pontos">
+
+                {% for ponto in pontos %}
+
+                    <article class="ponto-card">
+
+                        <div class="ponto-card-cabecalho">
+
+                            <div class="ponto-identificacao">
+                                <span class="ponto-id">PONTO #{{ ponto.id }}</span>
+                                <h4>{{ ponto.nome }}</h4>
+                                <p>{{ ponto.endereco }}</p>
+                            </div>
+
+                            <span class="status-ponto status-{{ ponto.status }}">
+                                {% if ponto.status == "ativo" %}
+                                    Ativo
+                                {% elif ponto.status == "em_atualizacao" %}
+                                    Em atualização
+                                {% elif ponto.status == "excluido" %}
+                                    Excluído
+                                {% else %}
+                                    {{ ponto.status }}
+                                {% endif %}
+                            </span>
+
+                        </div>
+
+                        <div class="ponto-informacoes">
+                            <span>
+                                <strong>Data histórica:</strong>
+                                {{ ponto.data_historica or "Não informada" }}
+                            </span>
+                        </div>
+
+                        {% if ponto.status != "excluido" %}
+
+                            <div class="ponto-acoes">
+
+                                <a
+                                    href="{{ url_for('editar_ponto', ponto_id=ponto.id) }}"
+                                    class="acao-ponto acao-editar"
+                                >
+                                    Editar
+                                </a>
+
+                                <a
+                                    href="{{ url_for('gerenciar_conteudos', ponto_id=ponto.id) }}"
+                                    class="acao-ponto"
+                                >
+                                    Conteúdos
+                                </a>
+
+                                <a
+                                    href="{{ url_for('gerenciar_midias', ponto_id=ponto.id) }}"
+                                    class="acao-ponto"
+                                >
+                                    Mídias
+                                </a>
+
+                                <a
+                                    href="{{ url_for('gerenciar_fontes', ponto_id=ponto.id) }}"
+                                    class="acao-ponto"
+                                >
+                                    Fontes
+                                </a>
+
+                                {% if ponto.status == "ativo" %}
+                                    <a
+                                        href="{{ url_for('visualizar_ponto', ponto_id=ponto.id) }}"
+                                        class="acao-ponto"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
+                                        Visualizar página pública
+                                    </a>
+
+                                    <a
+                                        href="{{ url_for('gerar_qrcode', ponto_id=ponto.id) }}"
+                                        class="acao-ponto"
+                                    >
+                                        Baixar QR Code
+                                    </a>
+                                {% endif %}
+                            </div>
+
+                            {% if ponto.status == "em_atualizacao" %}
+
+                                <div class="ponto-restauracao">
+                                    <p>
+                                        Este ponto está temporariamente indisponível
+                                        na página pública.
+                                    </p>
+
+                                    <form
+                                        method="POST"
+                                        action="{{ url_for('publicar_ponto', ponto_id=ponto.id) }}"
+                                        onsubmit="return confirm('Deseja publicar este ponto na página pública?');"
+                                    >
+                                        <input
+                                            type="hidden"
+                                            name="csrf_token"
+                                            value="{{ csrf_token() }}"
+                                        >
+
+                                        <button type="submit" class="botao-restaurar">
+                                            Publicar ponto
+                                        </button>
+                                    </form>
+                                </div>
+
+                            {% endif %}
+
+                            <div class="ponto-exclusao">
+
+                                <form
+                                    method="POST"
+                                    action="{{ url_for('excluir_ponto', ponto_id=ponto.id) }}"
+                                    onsubmit="return confirm('Tem certeza de que deseja excluir este ponto histórico?');"
+                                >
+                                    <input
+                                        type="hidden"
+                                        name="csrf_token"
+                                        value="{{ csrf_token() }}"
+                                    >
+
+                                    <button type="submit" class="botao-excluir">
+                                        Excluir ponto
+                                    </button>
+                                </form>
+
+                            </div>
+
+                        {% else %}
+
+                            <div class="ponto-restauracao">
+
+                                <p>
+                                    Este ponto está excluído e não aparece
+                                    na página pública.
+                                </p>
+
+                                <form
+                                    method="POST"
+                                    action="{{ url_for('restaurar_ponto', ponto_id=ponto.id) }}"
+                                    class="formulario-restauracao"
+                                    onsubmit="return confirm('Confirma a restauração deste ponto histórico?');"
+                                >
+
+                                    <input
+                                        type="hidden"
+                                        name="csrf_token"
+                                        value="{{ csrf_token() }}"
+                                    >
+
+                                    <label for="status-{{ ponto.id }}">
+                                        Situação após a restauração
+                                    </label>
+
+                                    <select
+                                        name="status"
+                                        id="status-{{ ponto.id }}"
+                                        required
+                                    >
+                                        <option value="ativo">
+                                            Ativo — publicar imediatamente
+                                        </option>
+
+                                        <option value="em_atualizacao">
+                                            Em atualização — manter indisponível
+                                        </option>
+                                    </select>
+
+                                    <button type="submit" class="botao-restaurar">
+                                        Restaurar ponto
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                            <div class="ponto-exclusao">
+                                <form
+                                    action="{{ url_for('excluir_ponto_permanentemente', ponto_id=ponto.id) }}"
+                                    method="POST"
+                                    onsubmit="return confirm('ATENÇÃO: esta ação é irreversível! O ponto, seus conteúdos, fontes bibliográficas e arquivos de mídia serão excluídos permanentemente. Deseja continuar?');"
+                                >
+                                    <input
+                                        type="hidden"
+                                        name="csrf_token"
+                                        value="{{ csrf_token() }}"
+                                    >
+
+                                    <button
+                                        type="submit"
+                                        class="botao-excluir-permanente"
+                                    >
+                                        Excluir permanentemente
+                                    </button>
+                                </form>
+                            </div>
+
+                        {% endif %}
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="painel-vazio">
+                <div class="painel-vazio-icone">⌖</div>
+                <h3>Nenhum ponto cadastrado</h3>
+                <p>
+                    Comece cadastrando o primeiro ponto histórico
+                    para organizar as informações do projeto.
+                </p>
+
+                <a
+                    href="{{ url_for('cadastrar_ponto') }}"
+                    class="botao-cadastro"
+                >
+                    Cadastrar primeiro ponto
+                </a>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+    <div class="painel-rodape">
+        <p>Área administrativa do projeto Pontos Históricos de Amparo.</p>
+
+        <form method="POST" action="{{ url_for('logout') }}">
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+            <button type="submit" class="botao-sair">
+                Sair da conta
+            </button>
+        </form>
+    </div>
+
+</section>
+
+{% endblock %}

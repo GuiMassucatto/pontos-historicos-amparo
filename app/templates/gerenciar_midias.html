@@ -1,0 +1,648 @@
+{% extends "base.html" %}
+
+{% block titulo %}Gerenciar mídias — {{ ponto.nome }} | Pontos Históricos de Amparo{% endblock %}
+
+{% block conteudo %}
+
+<section class="pagina-gerenciar-midias">
+
+    <div class="midias-cabecalho">
+        <a href="{{ url_for('painel') }}" class="link-voltar-painel">
+            ← Voltar ao painel
+        </a>
+
+        <span class="formulario-etiqueta">GERENCIAMENTO DO PROJETO</span>
+
+        <h2>Gerenciar mídias</h2>
+
+        <p class="midias-nome-ponto">{{ ponto.nome }}</p>
+
+        <p>
+            Adicione e organize fotografias, vídeos e áudios que ajudam
+            a contar a história deste local.
+        </p>
+    </div>
+
+    {% with mensagens = get_flashed_messages(with_categories=true) %}
+        {% if mensagens %}
+            <div class="mensagens-flash">
+                {% for categoria, mensagem in mensagens %}
+                    <div class="mensagem-flash mensagem-flash-{{ categoria }}" role="alert">
+                        {{ mensagem }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <div class="midias-layout">
+
+        <section class="midia-upload-card">
+
+            <div class="conteudo-secao-titulo">
+                <div class="formulario-icone" aria-hidden="true">↑</div>
+
+                <div>
+                    <h3>Adicionar nova mídia</h3>
+                    <p>Envie um arquivo para o acervo deste ponto histórico.</p>
+                </div>
+            </div>
+
+            <form
+                id="form-upload-midia"
+                class="formulario-upload-midia"
+                data-autorizacao="{{ url_for('autorizar_upload_midia', ponto_id=ponto.id) }}"
+                data-registro="{{ url_for('registrar_midia', ponto_id=ponto.id) }}"
+            >
+
+                <input
+                    type="hidden"
+                    id="csrf-token"
+                    value="{{ csrf_token() }}"
+                >
+
+                <div class="area-selecao-arquivo">
+                    <div class="arquivo-icone" aria-hidden="true">▧</div>
+
+                    <label for="arquivo">Selecione o arquivo</label>
+
+                    <p>
+                        Escolha uma imagem, um vídeo ou um áudio
+                        armazenado no seu dispositivo.
+                    </p>
+
+                    <input
+                        type="file"
+                        id="arquivo"
+                        name="arquivo"
+                        accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,audio/mpeg,audio/wav,audio/ogg,audio/mp4"
+                        required
+                    >
+
+                    <small>
+                        Formatos aceitos: JPG, PNG, WEBP, GIF, MP4, WEBM,
+                        MP3, WAV e OGG. Limite de 50 MB por arquivo.
+                    </small>
+                </div>
+
+                <div class="campo-formulario">
+                    <label for="legenda">Legenda <span class="campo-opcional">(opcional)</span></label>
+
+                    <input
+                        type="text"
+                        id="legenda"
+                        name="legenda"
+                        maxlength="300"
+                        placeholder="Ex.: Fachada do edifício histórico"
+                    >
+
+                    <small>Descreva brevemente o arquivo enviado.</small>
+                </div>
+
+                <div class="midia-aviso">
+                    <span aria-hidden="true">ⓘ</span>
+                    <p>
+                        O arquivo será armazenado no acervo digital do projeto
+                        e associado a este ponto histórico.
+                    </p>
+                </div>
+
+                <button type="submit" class="botao-enviar-midia">
+                    Enviar mídia
+                    <span aria-hidden="true">→</span>
+                </button>
+
+                <p
+                    id="mensagem-upload"
+                    class="mensagem-upload"
+                    role="status"
+                    aria-live="polite"
+                ></p>
+
+            </form>
+            <div class="conteudo-secao-titulo" style="margin-top: 32px;">
+                <div class="formulario-icone" aria-hidden="true">▶</div>
+
+                <div>
+                    <h3>Adicionar vídeo do YouTube</h3>
+                    <p>
+                        Utilize esta opção para vídeos maiores que 50 MB
+                        ou hospedados diretamente no YouTube.
+                    </p>
+                </div>
+            </div>
+
+            <form
+                method="POST"
+                action="{{ url_for('registrar_video_youtube', ponto_id=ponto.id) }}"
+                class="formulario-upload-midia"
+            >
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+                <div class="campo-formulario">
+                    <label for="url-youtube">Link do vídeo</label>
+
+                    <input
+                        type="url"
+                        id="url-youtube"
+                        name="url_youtube"
+                        placeholder="https://www.youtube.com/watch?v=..."
+                        maxlength="1000"
+                        required
+                    >
+
+                    <small>
+                        Cole o endereço de um vídeo do YouTube.
+                    </small>
+                </div>
+
+                <div class="campo-formulario">
+                    <label for="legenda-youtube">
+                        Legenda
+                        <span class="campo-opcional">(opcional)</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        id="legenda-youtube"
+                        name="legenda_youtube"
+                        maxlength="300"
+                        placeholder="Ex.: Entrevista sobre a história do local"
+                    >
+
+                    <small>
+                        Descreva brevemente o vídeo.
+                    </small>
+                </div>
+
+                <div class="midia-aviso">
+                    <span aria-hidden="true">ⓘ</span>
+                    <p>
+                        O vídeo será exibido diretamente nesta página,
+                        sem precisar abrir o YouTube em outra aba.
+                    </p>
+                </div>
+
+                <button type="submit" class="botao-enviar-midia">
+                    Adicionar vídeo
+                    <span aria-hidden="true">→</span>
+                </button>
+            </form>
+        </section>
+
+        <section class="midias-lista-section">
+
+            <div class="midias-lista-cabecalho">
+                <div>
+                    <span class="formulario-etiqueta">ACERVO DO PONTO</span>
+                    <h3>Mídias cadastradas</h3>
+                    <p>Arquivos já associados a este local.</p>
+                </div>
+
+                <span class="contador-midias">
+                    {{ midias|length }}
+                    {% if midias|length == 1 %}
+                        mídia
+                    {% else %}
+                        mídias
+                    {% endif %}
+                </span>
+            </div>
+
+            {% if midias %}
+
+                <div class="lista-midias">
+
+                    {% for midia in midias %}
+
+                        <article class="item-midia">
+
+                            <div class="item-midia-visualizacao">
+
+                                {% if midia.tipo == "imagem" %}
+
+                                    <img
+                                        src="{{ midia.url_publica }}"
+                                        alt="{{ midia.legenda or 'Imagem do ponto histórico' }}"
+                                        loading="lazy"
+                                    >
+
+                                {% elif midia.tipo == "video" %}
+
+                                    {% if midia.url_externa %}
+
+                                        <iframe
+                                            src="https://www.youtube-nocookie.com/embed/{{ midia.url_externa }}"
+                                            title="{{ midia.legenda or 'Vídeo do YouTube' }}"
+                                            width="100%"
+                                            height="220"
+                                            style="border: 0;"
+                                            loading="lazy"
+                                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                            referrerpolicy="strict-origin-when-cross-origin"
+                                            allowfullscreen
+                                        ></iframe>
+
+                                    {% else %}
+
+                                        <video controls preload="metadata">
+                                            <source src="{{ midia.url_publica }}">
+                                            Seu navegador não consegue reproduzir este vídeo.
+                                        </video>
+
+                                    {% endif %}
+
+                                {% elif midia.tipo == "audio" %}
+
+                                    <audio controls preload="metadata">
+                                        <source src="{{ midia.url_publica }}">
+                                        Seu navegador não consegue reproduzir este áudio.
+                                    </audio>
+
+                                {% endif %}
+
+                            </div>
+
+                            <div class="item-midia-informacoes">
+
+                                <div class="item-midia-topo">
+                                    <span class="midia-tipo midia-tipo-{{ midia.tipo }}">
+                                        {{ midia.tipo|capitalize }}
+                                    </span>
+
+                                    <span class="midia-ordem">
+                                        Ordem: {{ midia.ordem }}
+                                    </span>
+                                    <div class="controles-ordem-midia">
+                                        <button
+                                            type="button"
+                                            class="botao-ordem-midia"
+                                            data-url="{{ url_for('alterar_ordem_midia', midia_id=midia.id) }}"
+                                            data-direcao="cima"
+                                            aria-label="Mover mídia para cima"
+                                            title="Mover para cima"
+                                        >
+                                            ↑
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            class="botao-ordem-midia"
+                                            data-url="{{ url_for('alterar_ordem_midia', midia_id=midia.id) }}"
+                                            data-direcao="baixo"
+                                            aria-label="Mover mídia para baixo"
+                                            title="Mover para baixo"
+                                        >
+                                            ↓
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <form
+                                    class="formulario-editar-legenda"
+                                    data-url="{{ url_for('editar_legenda_midia', midia_id=midia.id) }}"
+                                >
+                                    <label for="legenda-midia-{{ midia.id }}">
+                                        Legenda
+                                    </label>
+
+                                    <input
+                                        type="text"
+                                        id="legenda-midia-{{ midia.id }}"
+                                        name="legenda"
+                                        maxlength="300"
+                                        value="{{ midia.legenda or '' }}"
+                                        placeholder="Digite uma legenda para esta mídia"
+                                    >
+
+                                    <button type="submit" class="botao-salvar-legenda">
+                                        Salvar legenda
+                                    </button>
+
+                                    <p
+                                        class="mensagem-legenda"
+                                        role="status"
+                                        aria-live="polite"
+                                    ></p>
+                                </form>
+                                <span class="item-midia-id">
+                                    Mídia #{{ midia.id }}
+                                </span>
+
+                                <button
+                                    type="button"
+                                    class="botao-excluir-midia"
+                                    data-url="{{ url_for('excluir_midia', midia_id=midia.id) }}"
+                                >
+                                    Excluir mídia
+                                </button>
+                            </div>
+
+                        </article>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="midias-vazio">
+                    <div class="midias-vazio-icone" aria-hidden="true">▧</div>
+
+                    <h4>Nenhuma mídia cadastrada</h4>
+
+                    <p>
+                        Este ponto ainda não possui imagens, vídeos ou áudios.
+                        Utilize o formulário para enviar o primeiro arquivo.
+                    </p>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </div>
+
+</section>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const formulario = document.getElementById("form-upload-midia");
+
+    if (!formulario) return;
+
+    const campoArquivo = document.getElementById("arquivo");
+    const campoLegenda = document.getElementById("legenda");
+    const mensagem = document.getElementById("mensagem-upload");
+    const botao = formulario.querySelector('button[type="submit"]');
+
+    formulario.addEventListener("submit", async (evento) => {
+        evento.preventDefault();
+
+        const arquivo = campoArquivo.files[0];
+
+        if (!arquivo) {
+            mensagem.textContent = "Selecione um arquivo.";
+            return;
+        }
+
+        if (arquivo.size > 50 * 1024 * 1024) {
+            mensagem.textContent = "O arquivo ultrapassa o limite de 50 MB.";
+            return;
+        }
+
+        const csrfToken = document.getElementById("csrf-token").value;
+
+        botao.disabled = true;
+        mensagem.textContent = "Preparando o envio...";
+
+        try {
+            const respostaAutorizacao = await fetch(
+                formulario.dataset.autorizacao,
+                {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": csrfToken
+                    },
+                    body: JSON.stringify({
+                        nome: arquivo.name,
+                        tipo: arquivo.type,
+                        tamanho: arquivo.size
+                    })
+                }
+            );
+
+            const autorizacao = await respostaAutorizacao.json();
+
+            if (!respostaAutorizacao.ok) {
+                throw new Error(
+                    autorizacao.erro || "Não foi possível autorizar o envio."
+                );
+            }
+
+            mensagem.textContent = "Enviando arquivo ao Supabase...";
+
+            const respostaUpload = await fetch(autorizacao.url, {
+                method: "PUT",
+                headers: {
+                    "Content-Type": arquivo.type
+                },
+                body: arquivo
+            });
+
+            if (!respostaUpload.ok) {
+                throw new Error("O Supabase não conseguiu receber o arquivo.");
+            }
+
+            mensagem.textContent = "Registrando mídia no sistema...";
+
+            const respostaRegistro = await fetch(
+                formulario.dataset.registro,
+                {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": csrfToken
+                    },
+                    body: JSON.stringify({
+                        caminho: autorizacao.caminho,
+                        tipo: autorizacao.tipo_midia,
+                        legenda: campoLegenda.value
+                    })
+                }
+            );
+
+            const registro = await respostaRegistro.json();
+
+            if (!respostaRegistro.ok) {
+                throw new Error(
+                    registro.erro || "Não foi possível registrar a mídia."
+                );
+            }
+
+            mensagem.textContent = "Mídia enviada e cadastrada com sucesso!";
+
+            formulario.reset();
+
+            window.location.reload();
+
+        } catch (erro) {
+            mensagem.textContent = "Erro: " + erro.message;
+        } finally {
+            botao.disabled = false;
+        }
+    });
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+    const formulariosLegenda = document.querySelectorAll(
+        ".formulario-editar-legenda"
+    );
+
+    const csrfToken = document.getElementById("csrf-token").value;
+
+    formulariosLegenda.forEach((formularioLegenda) => {
+        formularioLegenda.addEventListener("submit", async (evento) => {
+            evento.preventDefault();
+
+            const campoLegenda = formularioLegenda.querySelector(
+                'input[name="legenda"]'
+            );
+
+            const mensagem = formularioLegenda.querySelector(
+                ".mensagem-legenda"
+            );
+
+            const botao = formularioLegenda.querySelector(
+                'button[type="submit"]'
+            );
+
+            botao.disabled = true;
+            mensagem.textContent = "Salvando legenda...";
+
+            try {
+                const resposta = await fetch(
+                    formularioLegenda.dataset.url,
+                    {
+                        method: "POST",
+                        credentials: "same-origin",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "X-CSRFToken": csrfToken
+                        },
+                        body: JSON.stringify({
+                            legenda: campoLegenda.value
+                        })
+                    }
+                );
+
+                const resultado = await resposta.json();
+
+                if (!resposta.ok) {
+                    throw new Error(
+                        resultado.erro || "Não foi possível salvar a legenda."
+                    );
+                }
+
+                mensagem.textContent = resultado.legenda
+                    ? "Legenda atualizada com sucesso!"
+                    : "Legenda removida com sucesso!";
+
+            } catch (erro) {
+                mensagem.textContent = "Erro: " + erro.message;
+            } finally {
+                botao.disabled = false;
+            }
+        });
+    });
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+    const botoesOrdem = document.querySelectorAll(
+        ".botao-ordem-midia"
+    );
+
+    const csrfToken = document.getElementById("csrf-token").value;
+
+    botoesOrdem.forEach((botao) => {
+        botao.addEventListener("click", async () => {
+            const url = botao.dataset.url;
+            const direcao = botao.dataset.direcao;
+            const controles = botao.parentElement;
+
+            controles.querySelectorAll("button").forEach((item) => {
+                item.disabled = true;
+            });
+
+            try {
+                const resposta = await fetch(url, {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": csrfToken
+                    },
+                    body: JSON.stringify({
+                        direcao: direcao
+                    })
+                });
+
+                const resultado = await resposta.json();
+
+                if (!resposta.ok) {
+                    throw new Error(
+                        resultado.erro || "Não foi possível alterar a ordem."
+                    );
+                }
+
+                window.location.reload();
+
+            } catch (erro) {
+                alert("Erro: " + erro.message);
+
+                controles.querySelectorAll("button").forEach((item) => {
+                    item.disabled = false;
+                });
+            }
+        });
+    });
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+    const botoesExcluir = document.querySelectorAll(
+        ".botao-excluir-midia"
+    );
+
+    const csrfToken = document.getElementById("csrf-token").value;
+
+    botoesExcluir.forEach((botao) => {
+        botao.addEventListener("click", async () => {
+
+            const confirmacao = confirm(
+                "Tem certeza de que deseja excluir esta mídia? " +
+                "O arquivo será removido permanentemente."
+            );
+
+            if (!confirmacao) return;
+
+            botao.disabled = true;
+            botao.textContent = "Excluindo...";
+
+            try {
+                const resposta = await fetch(botao.dataset.url, {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: {
+                        "X-CSRFToken": csrfToken
+                    }
+                });
+
+                const resultado = await resposta.json();
+
+                if (!resposta.ok) {
+                    throw new Error(
+                        resultado.erro || "Não foi possível excluir a mídia."
+                    );
+                }
+
+                window.location.reload();
+
+            } catch (erro) {
+                alert("Erro: " + erro.message);
+
+                botao.disabled = false;
+                botao.textContent = "Excluir mídia";
+            }
+        });
+    });
+});
+</script>
+
+{% endblock %}

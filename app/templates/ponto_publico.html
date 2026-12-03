@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+
+{% block titulo %}{{ ponto.nome }}{% endblock %}
+
+{% block conteudo %}
+<article class="pagina-ponto-publico">
+
+    <header class="ponto-publico-cabecalho">
+        <span class="ponto-publico-etiqueta">PATRIMÔNIO HISTÓRICO DE AMPARO</span>
+
+        <h1>{{ ponto.nome }}</h1>
+
+        {% if ponto.data_historica %}
+            <p class="ponto-publico-data">
+                {{ ponto.data_historica }}
+            </p>
+        {% endif %}
+
+        <div class="ponto-publico-linha"></div>
+    </header>
+
+    <section class="ponto-publico-informacoes">
+
+        <div class="ponto-info-item">
+            <span class="ponto-info-icone">⌖</span>
+            <div>
+                <span class="ponto-info-label">LOCALIZAÇÃO</span>
+                <p>{{ ponto.endereco }}</p>
+            </div>
+        </div>
+
+        {% if ponto.autor %}
+            <div class="ponto-info-item">
+                <span class="ponto-info-icone">✎</span>
+                <div>
+                    <span class="ponto-info-label">PESQUISA</span>
+                    <p>{{ ponto.autor }}</p>
+                </div>
+            </div>
+        {% endif %}
+
+    </section>
+
+    {% if ponto.conteudos %}
+        <section class="conteudo-historico-publico">
+
+            {% for conteudo in ponto.conteudos|sort(attribute='ordem') %}
+
+                {% if conteudo.tipo == 'titulo' %}
+                    <h2 class="historico-titulo">
+                        {{ conteudo.texto }}
+                    </h2>
+
+                {% elif conteudo.tipo == 'subtitulo' %}
+                    <h3 class="historico-subtitulo">
+                        {{ conteudo.texto }}
+                    </h3>
+
+                {% elif conteudo.tipo == 'texto' %}
+                    <p class="historico-texto">
+                        {{ conteudo.texto }}
+                    </p>
+
+                {% elif conteudo.tipo == 'entrevista' %}
+                    <section class="historico-entrevista">
+                        <div class="historico-bloco-cabecalho">
+                            <span class="historico-bloco-icone">❝</span>
+                            <h3>Entrevista</h3>
+                        </div>
+
+                        <p>{{ conteudo.texto }}</p>
+                    </section>
+
+                {% elif conteudo.tipo == 'curiosidade' %}
+                    <aside class="historico-curiosidade">
+                        <div class="historico-bloco-cabecalho">
+                            <span class="historico-bloco-icone">★</span>
+                            <h3>Você sabia?</h3>
+                        </div>
+
+                        <p>{{ conteudo.texto }}</p>
+                    </aside>
+                {% endif %}
+
+            {% endfor %}
+
+        </section>
+    {% else %}
+        <div class="historico-sem-conteudo">
+            <span>ℹ</span>
+            <div>
+                <h3>Informações em preparação</h3>
+                <p>
+                    As informações históricas deste local ainda estão
+                    sendo preparadas. Em breve, este espaço contará
+                    com mais detalhes sobre sua história.
+                </p>
+            </div>
+        </div>
+    {% endif %}
+
+    {% if midias %}
+        <section class="galeria-publica">
+
+            <div class="secao-publica-cabecalho">
+                <span class="secao-publica-etiqueta">REGISTROS</span>
+                <h2>Galeria de mídias</h2>
+                <p>
+                    Conheça mais sobre este local por meio de imagens,
+                    vídeos e registros em áudio.
+                </p>
+            </div>
+
+            <div class="galeria-publica-lista">
+
+                {% for midia in midias %}
+                    <article class="midia-publica-card">
+
+                        {% if midia.tipo == "imagem" %}
+                            <img
+                                src="{{ midia.url }}"
+                                alt="{{ midia.legenda or ponto.nome }}"
+                                loading="lazy"
+                            >
+
+                        {% elif midia.tipo == "video" %}
+
+                            {% if midia.url_externa %}
+                                <div class="midia-publica-video-externo">
+                                    <iframe
+                                        src="https://www.youtube-nocookie.com/embed/{{ midia.url_externa }}"
+                                        title="{{ midia.legenda or 'Vídeo do YouTube sobre ' ~ ponto.nome }}"
+                                        width="100%"
+                                        height="400"
+                                        style="border: 0;"
+                                        loading="lazy"
+                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                        referrerpolicy="strict-origin-when-cross-origin"
+                                        allowfullscreen
+                                    ></iframe>
+                                </div>
+
+                            {% else %}
+                                <video controls preload="metadata">
+                                    <source src="{{ midia.url }}">
+                                    Seu navegador não suporta a reprodução de vídeos.
+                                </video>
+                            {% endif %}
+
+                        {% elif midia.tipo == "audio" %}
+                            <div class="midia-publica-audio">
+                                <span class="midia-audio-icone">♫</span>
+                                <audio controls preload="metadata">
+                                    <source src="{{ midia.url }}">
+                                    Seu navegador não suporta a reprodução de áudio.
+                                </audio>
+                            </div>
+                        {% endif %}
+
+                        {% if midia.legenda %}
+                            <p class="midia-publica-legenda">
+                                {{ midia.legenda }}
+                            </p>
+                        {% endif %}
+
+                    </article>
+                {% endfor %}
+
+            </div>
+        </section>
+    {% endif %}
+
+    {% if ponto.fontes %}
+        <section class="referencias-publicas">
+
+            <div class="secao-publica-cabecalho">
+                <span class="secao-publica-etiqueta">SAIBA MAIS</span>
+                <h2>Fontes e referências</h2>
+                <p>
+                    Materiais utilizados como base para a pesquisa
+                    histórica deste local.
+                </p>
+            </div>
+
+            <ol class="lista-referencias-publicas">
+                {% for fonte in ponto.fontes %}
+                    <li>
+                        <p>{{ fonte.referencia }}</p>
+
+                        {% if fonte.url %}
+                            <a
+                                href="{{ fonte.url }}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                Consultar fonte ↗
+                            </a>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ol>
+
+        </section>
+    {% endif %}
+
+    <footer class="ponto-publico-rodape">
+        <div class="ponto-publico-rodape-linha"></div>
+        <p>
+            Preservar a história é manter viva a memória de Amparo.
+        </p>
+        <span>PROJETO PONTOS HISTÓRICOS DE AMPARO</span>
+    </footer>
+
+</article>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block titulo %}{{ titulo }}{% endblock %}
+
+{% block conteudo %}
+<section class="pagina-indisponivel">
+
+    <div class="indisponivel-card">
+
+        <div class="indisponivel-icone">
+            <span>ℹ</span>
+        </div>
+
+        <span class="indisponivel-etiqueta">
+            PONTOS HISTÓRICOS DE AMPARO
+        </span>
+
+        <h1>{{ titulo }}</h1>
+
+        <div class="indisponivel-divisor"></div>
+
+        <p class="indisponivel-mensagem">
+            {{ mensagem }}
+        </p>
+
+        <div class="indisponivel-informacao">
+            <span>♥</span>
+            <p>
+                Este projeto busca valorizar e preservar a memória
+                histórica de Amparo, mantendo viva a história e a
+                identidade do nosso município.
+            </p>
+        </div>
+
+        <a href="{{ url_for('inicio') }}" class="botao-voltar-inicio">
+            <span>←</span>
+            Voltar à página inicial
+        </a>
+
+    </div>
+
+</section>
+{% endblock %}

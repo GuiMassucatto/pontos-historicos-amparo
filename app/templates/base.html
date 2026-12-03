@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block titulo %}Pontos Históricos de Amparo{% endblock %}</title>
+
+    <meta name="theme-color" content="#12345A">
+    <meta name="description" content="Conheça e valorize a história e o patrimônio histórico de Amparo.">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <header class="cabecalho">
+        <div class="cabecalho-conteudo">
+
+            <div class="identidade-institucional">
+                <img
+                    src="{{ url_for('static', filename='img/Logo_Prefeitura-Photoroom.png') }}"
+                    alt="Prefeitura Municipal de Amparo"
+                    class="logo-prefeitura"
+                >
+
+                <div class="divisor-logos"></div>
+
+                <img
+                    src="{{ url_for('static', filename='img/logo-villa-removebg-preview.png') }}"
+                    alt="Colégio Villa Lobos"
+                    class="logo-escola"
+                >
+            </div>
+
+            <div class="identidade-projeto">
+                <span class="identidade-legenda">PROJETO DE VALORIZAÇÃO DO PATRIMÔNIO</span>
+                <h1>Pontos Históricos de Amparo</h1>
+                <p>Conheça a história da nossa cidade</p>
+            </div>
+
+        </div>
+    </header>
+
+    <main class="conteudo-principal">
+        {% block conteudo %}{% endblock %}
+    </main>
+
+    <footer class="rodape">
+        <div class="rodape-conteudo">
+            <p class="rodape-titulo">Pontos Históricos de Amparo</p>
+            <p>Projeto de valorização e preservação do patrimônio histórico e cultural de Amparo – SP.</p>
+            <span>Prefeitura Municipal de Amparo · Colégio Villa Lobos</span>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+
+{% block titulo %}Fontes bibliográficas — {{ ponto.nome }}{% endblock %}
+
+{% block conteudo %}
+<section class="pagina-gerenciar-fontes">
+
+    <header class="fontes-cabecalho">
+        <div>
+            <span class="formulario-etiqueta">GERENCIAMENTO DO PONTO</span>
+            <h2>Fontes bibliográficas</h2>
+            <p class="fontes-nome-ponto">{{ ponto.nome }}</p>
+            <p class="fontes-descricao">
+                Cadastre e organize as referências utilizadas na construção
+                do conteúdo deste ponto histórico.
+            </p>
+        </div>
+
+        <a href="{{ url_for('painel') }}" class="link-voltar-painel">
+            ← Voltar ao painel
+        </a>
+    </header>
+
+    {% with mensagens = get_flashed_messages(with_categories=true) %}
+        {% for categoria, mensagem in mensagens %}
+            <p class="mensagem {{ categoria }}">{{ mensagem }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="fontes-layout">
+
+        <!-- Formulário de cadastro -->
+        <section class="fonte-form-card">
+            <div class="conteudo-secao-titulo">
+                <div class="formulario-icone">＋</div>
+                <div>
+                    <h3>Adicionar referência</h3>
+                    <p>Inclua uma nova fonte de pesquisa.</p>
+                </div>
+            </div>
+
+            <form method="POST" class="formulario-nova-fonte">
+
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+                <div class="campo-formulario">
+                    <label for="referencia">
+                        Referência bibliográfica
+                        <span class="campo-obrigatorio">*</span>
+                    </label>
+
+                    <textarea
+                        id="referencia"
+                        name="referencia"
+                        rows="6"
+                        maxlength="10000"
+                        required
+                        placeholder="Autor, título, editora, ano de publicação..."
+                    ></textarea>
+
+                    <small>
+                        Informe os dados bibliográficos disponíveis para
+                        identificar a fonte utilizada.
+                    </small>
+                </div>
+
+                <div class="campo-formulario">
+                    <label for="url">Link da fonte <span>(opcional)</span></label>
+
+                    <input
+                        type="url"
+                        id="url"
+                        name="url"
+                        maxlength="1000"
+                        placeholder="https://exemplo.com/fonte"
+                    >
+
+                    <small>
+                        Se a referência estiver disponível na internet,
+                        informe o endereço para consulta.
+                    </small>
+                </div>
+
+                <div class="fonte-aviso">
+                    <span>ℹ</span>
+                    <p>
+                        O preenchimento da referência bibliográfica é
+                        obrigatório. O link é opcional.
+                    </p>
+                </div>
+
+                <button type="submit" class="botao-salvar-fonte">
+                    Salvar referência
+                </button>
+            </form>
+        </section>
+
+        <!-- Lista de referências -->
+        <section class="fontes-lista-section">
+
+            <div class="fontes-lista-cabecalho">
+                <div>
+                    <h3>Referências cadastradas</h3>
+                    <p>Fontes utilizadas neste ponto histórico.</p>
+                </div>
+
+                <span class="contador-fontes">
+                    {{ fontes|length }}
+                    {% if fontes|length == 1 %}
+                        referência
+                    {% else %}
+                        referências
+                    {% endif %}
+                </span>
+            </div>
+
+            {% if fontes %}
+                <div class="lista-fontes">
+
+                    {% for fonte in fontes %}
+                        <article class="item-fonte">
+
+                            <div class="item-fonte-topo">
+                                <span class="fonte-numero">
+                                    {{ loop.index }}
+                                </span>
+
+                                <span class="fonte-identificacao">
+                                    REFERÊNCIA BIBLIOGRÁFICA
+                                </span>
+                            </div>
+
+                            <p class="texto-referencia">
+                                {{ fonte.referencia }}
+                            </p>
+
+                            {% if fonte.url %}
+                                <a
+                                    href="{{ fonte.url }}"
+                                    class="link-fonte"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    <span>↗</span>
+                                    Abrir fonte
+                                </a>
+                            {% else %}
+                                <p class="fonte-sem-link">
+                                    Nenhum link informado para esta referência.
+                                </p>
+                            {% endif %}
+
+                            <div class="item-fonte-acoes">
+                                <span class="fonte-id">
+                                    ID: {{ fonte.id }}
+                                </span>
+
+                                <form
+                                    method="POST"
+                                    action="{{ url_for('excluir_fonte', fonte_id=fonte.id) }}"
+                                    onsubmit="return confirm('Deseja excluir esta referência?');"
+                                >
+                                    <input
+                                        type="hidden"
+                                        name="csrf_token"
+                                        value="{{ csrf_token() }}"
+                                    >
+
+                                    <button
+                                        type="submit"
+                                        class="botao-excluir-fonte"
+                                    >
+                                        Excluir referência
+                                    </button>
+                                </form>
+                            </div>
+
+                        </article>
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+                <div class="fontes-vazio">
+                    <div class="fontes-vazio-icone">▤</div>
+                    <h4>Nenhuma referência cadastrada</h4>
+                    <p>
+                        As fontes bibliográficas adicionadas para este
+                        ponto aparecerão aqui.
+                    </p>
+                </div>
+            {% endif %}
+
+        </section>
+    </div>
+
+    <div class="fontes-rodape">
+        <a
+            href="{{ url_for('visualizar_ponto', ponto_id=ponto.id) }}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="link-visualizar-publico"
+        >
+            Visualizar página pública ↗
+        </a>
+    </div>
+
+</section>
+{% endblock %}

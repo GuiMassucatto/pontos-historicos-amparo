@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block titulo %}Acesso administrativo | Pontos Históricos de Amparo{% endblock %}
+
+{% block conteudo %}
+
+<section class="pagina-login">
+
+    <div class="login-card">
+
+        <div class="login-identidade">
+            <img
+                src="{{ url_for('static', filename='img/logo-villa-removebg-preview.png') }}"
+                alt="Colégio Villa Lobos"
+                class="login-logo"
+            >
+
+            <span class="login-etiqueta">ÁREA RESTRITA</span>
+
+            <h2>Acesso administrativo</h2>
+
+            <p>
+                Entre com suas credenciais para acessar
+                o gerenciamento do projeto.
+            </p>
+        </div>
+
+        {% if erro %}
+            <div class="login-erro" role="alert">
+                {{ erro }}
+            </div>
+        {% endif %}
+
+        <form method="POST" class="login-formulario">
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+            <div class="campo-login">
+                <label for="usuario">Usuário</label>
+
+                <input
+                    type="text"
+                    id="usuario"
+                    name="usuario"
+                    placeholder="Digite seu usuário"
+                    required
+                    autocomplete="username"
+                    autofocus
+                >
+            </div>
+
+            <div class="campo-login">
+                <label for="senha">Senha</label>
+
+                <input
+                    type="password"
+                    id="senha"
+                    name="senha"
+                    placeholder="Digite sua senha"
+                    required
+                    autocomplete="current-password"
+                >
+            </div>
+
+            <button type="submit" class="botao-login">
+                Entrar no sistema
+                <span aria-hidden="true">→</span>
+            </button>
+
+        </form>
+
+        <div class="login-aviso">
+            <span aria-hidden="true">ⓘ</span>
+            <p>
+                Acesso exclusivo à administração do
+                projeto Pontos Históricos de Amparo.
+            </p>
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}
