@@ -208,6 +208,7 @@ pip install -r requirements.txt
 ```
 
 5. Configure as variáveis de ambiente:
+
 Crie um arquivo .env na raiz do projeto, utilizando .env.example como referência.
 
 Preencha as variáveis com as credenciais correspondentes ao seu projeto Supabase:
@@ -220,12 +221,14 @@ APP_ENV=development
 ```
 
 6. Configure o banco de dados:
+
 Execute as migrações necessárias para preparar a estrutura do banco de dados:
 ```bash
 flask db upgrade
 ```
 
 7. Crie o administrador:
+
 Execute o script responsável pela criação do usuário administrador:
 ```bash
 python criar_admin.py
