@@ -471,8 +471,6 @@ def create_app():
                 )
 
             flash("Conteúdo adicionado com sucesso!", "sucesso")
-
-            flash("Conteúdo adicionado com sucesso!", "sucesso")
             return redirect(
                 url_for("gerenciar_conteudos", ponto_id=ponto.id)
             )
@@ -1184,11 +1182,11 @@ def create_app():
         nome_seguro = secure_filename(nome_original)
         extensao = os.path.splitext(nome_seguro)[1].lower()
 
-        if extensao not in extensoes_permitidas[tipo_mime]:
-            return {"erro": "A extensão do arquivo não corresponde ao formato informado."}, 400
-
         if tipo_mime not in tipos_permitidos:
             return {"erro": "Formato de arquivo não permitido."}, 400
+
+        if extensao not in extensoes_permitidas[tipo_mime]:
+            return {"erro": "A extensão do arquivo não corresponde ao formato informado."}, 400
 
         if (
             not isinstance(tamanho, int)
