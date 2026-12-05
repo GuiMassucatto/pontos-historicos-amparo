@@ -7,6 +7,9 @@
 
     <header class="fontes-cabecalho">
         <div>
+            <a href="{{ url_for('painel') }}" class="link-voltar-painel">
+                ← Voltar ao painel
+            </a>
             <span class="formulario-etiqueta">GERENCIAMENTO DO PONTO</span>
             <h2>Fontes bibliográficas</h2>
             <p class="fontes-nome-ponto">{{ ponto.nome }}</p>
@@ -16,9 +19,6 @@
             </p>
         </div>
 
-        <a href="{{ url_for('painel') }}" class="link-voltar-painel">
-            ← Voltar ao painel
-        </a>
     </header>
 
     {% with mensagens = get_flashed_messages(with_categories=true) %}
