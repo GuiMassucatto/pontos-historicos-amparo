@@ -1,7 +1,7 @@
 ![Banner](app/static/img/banner-pontos-historicos-amparo.jpg)
 
 <h1 align="left">
-  <img src="app/static/img/icon-pontos-historicos.jpg" width="45px">
+  <img src="app/static/img/icon-pontos-historicos-amparo.jpg" width="45px">
   Sistema de Gerenciamento e Divulgação de Pontos Históricos de Amparo
 </h1>
 
